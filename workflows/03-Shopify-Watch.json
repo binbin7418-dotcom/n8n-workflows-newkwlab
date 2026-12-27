@@ -1,0 +1,126 @@
+{
+  "name": "Shopify | Monitor public catalog changes",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "512fe07e-6af8-4622-84a7-06be95e4acca",
+      "name": "Manual start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {\n  \"storeUrls\": [\n    \"https://www.allbirds.com\"\n  ],\n  \"maxProductsPerStore\": 10,\n  \"maxChangesPerStore\": 8,\n  \"stateStoreName\": \"sample-watch-01\",\n  \"emitInitialSnapshot\": false\n}}];"
+      },
+      "id": "b91283fe-a23c-4281-8c73-570ec1268704",
+      "name": "Edit sample input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/bin_ai_tools~shopify-price-stock-monitor/run-sync-get-dataset-items?format=json&clean=true&maxTotalChargeUsd=0.05&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "d7d229bf-ac09-4bbb-a55a-b040ab8b5aeb",
+      "name": "Run API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        510,
+        240
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const seen=new Set();const rows=[];\nfor (const {json:r} of $input.all()){\n if (!Object.keys(r).length) continue;\n const key=r.changeIdentityKey;\n if(key && seen.has(key)) continue;\n if(key)seen.add(key);\n rows.push({json:{...r,reviewStatus:key?'review_change':'check_schema_or_status'}});\n}\nreturn rows.length?rows:[{json:{reviewStatus:'no_rows_check_run',note:'Verify the run log and baseline. Empty rows alone do not prove that stock is unchanged.'}}];"
+      },
+      "id": "c5e35f2d-2db9-4d01-ad86-ebbc3edbe7da",
+      "name": "Build review rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Review public catalog changes\nAdd Header Auth to Run API with name Authorization and value Bearer YOUR_APIFY_TOKEN. Set your own store and a unique stateStoreName, then keep them identical. Run once to establish the baseline. Run again later to review changes. 10-product window, USD 0.05 cap. Deduplication only applies inside this run. Check logs for missing data.",
+        "width": 965,
+        "height": 220
+      },
+      "id": "d1af6fd7-129b-4b3c-b02a-9dc44a2bf4b9",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ]
+    }
+  ],
+  "connections": {
+    "Manual start": {
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit sample input": {
+      "main": [
+        [
+          {
+            "node": "Run API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run API": {
+      "main": [
+        [
+          {
+            "node": "Build review rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "9c52980b-991b-411a-a54d-e156bcd84f87",
+  "tags": []
+}
