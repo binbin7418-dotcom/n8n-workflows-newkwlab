@@ -2,13 +2,15 @@
 
 Production-ready n8n templates connecting **Apify** and **RapidAPI** endpoints built by [NewKwLab](https://newkwlab.com/).
 
-## Included Workflows
+## Included Workflows (5)
 
-| Workflow | Use Case | Endpoint / Store Link |
+| Workflow | Use Case | Target Product / Store |
 |---|---|---|
 | [`workflows/01-EmailCheck.json`](./workflows/01-EmailCheck.json) | Clean CSV email lists before CRM import (`POST /validate/batch`) | [EmailCheck on RapidAPI](https://rapidapi.com/binbin7418/api/emailcheck-email-validation-api) · [Web Tool](https://newkwlab.com/email/bulk-email-checker/) |
 | [`workflows/02-YouTube-Citations.json`](./workflows/02-YouTube-Citations.json) | Export timestamped YouTube captions with clickable source links | [YouTube Transcript on Apify](https://apify.com/bin_ai_tools/youtube-transcript) |
-| [`workflows/03-Shopify-Watch.json`](./workflows/03-Shopify-Watch.json) | Track competitor Shopify price drops & restocks to sheets/alerts | [Shopify Price & Stock Monitor](https://apify.com/bin_ai_tools/shopify-price-stock-monitor) · [Daily Digest Service](https://newkwlab.com/shopify-watch/) · [Free Chrome Extension](https://chromewebstore.google.com/detail/shopify-product-exporter/innpfdkhcoajoddbehlipcjjogfdhhfp) |
+| [`workflows/03-Shopify-Watch.json`](./workflows/03-Shopify-Watch.json) | Track competitor Shopify price drops & restocks to sheets/alerts | [Shopify Price & Stock Monitor](https://apify.com/bin_ai_tools/shopify-price-stock-monitor) · [Daily Digest](https://newkwlab.com/shopify-watch/) · [Chrome Extension](https://chromewebstore.google.com/detail/shopify-product-exporter/innpfdkhcoajoddbehlipcjjogfdhhfp) |
+| [`workflows/04-Reels-TikTok-Hooks.json`](./workflows/04-Reels-TikTok-Hooks.json) | Extract Instagram Reels / TikTok 3s hooks, pacing & Whisper transcripts to Sheets | Reels & TikTok Transcript + Hook API |
+| [`workflows/05-Taobao-1688-Sourcing.json`](./workflows/05-Taobao-1688-Sourcing.json) | Pull Taobao / Tmall / 1688 USD prices, MOQ & English variants to Sheets | Taobao & 1688 Product Details Scraper |
 
 ## Quick Setup
 1. Import any `.json` file under `workflows/` into n8n (**Workflows -> Import from File**).
