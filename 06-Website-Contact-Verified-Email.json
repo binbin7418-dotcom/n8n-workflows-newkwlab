@@ -1,0 +1,75 @@
+{
+  "name": "06 - Website Contact & Verified Email Finder (Hunter Alternative)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { url: 'https://newkwlab.com' } },\n  { json: { url: 'https://apify.com' } }\n];"
+      },
+      "id": "seed-domains",
+      "name": "Target Company Websites",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-RAPIDAPI-HOST/extract",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.url, max_pages: 4, verify_mx: true }) }}",
+        "options": {}
+      },
+      "id": "extract-contacts",
+      "name": "Extract & MX-Verify Contacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = [];\nfor (const item of $input.all()) {\n  const d = item.json;\n  if (!d.billable) continue;\n  const bestEmail = (d.emails || []).find(e => e.mx_valid !== false && !e.is_disposable) || {};\n  items.push({\n    json: {\n      domain: d.domain,\n      pages_crawled: d.pages_crawled,\n      best_email: bestEmail.email || '',\n      verification_status: bestEmail.verification_status || '',\n      all_emails: (d.emails || []).map(e => e.email).join(', '),\n      phones: (d.phones || []).join(', '),\n      whatsapp: (d.whatsapp || []).join(', '),\n      linkedin: ((d.socials || {}).linkedin || []).join(', '),\n      scraped_at: d.scraped_at\n    }\n  });\n}\nreturn items;"
+      },
+      "id": "format-leads",
+      "name": "Keep Verified Leads Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [[{ "node": "Target Company Websites", "type": "main", "index": 0 }]]
+    },
+    "Target Company Websites": {
+      "main": [[{ "node": "Extract & MX-Verify Contacts", "type": "main", "index": 0 }]]
+    },
+    "Extract & MX-Verify Contacts": {
+      "main": [[{ "node": "Keep Verified Leads Only", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
