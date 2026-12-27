@@ -1,0 +1,50 @@
+{
+  "name": "07 - Podcast Transcript & Key Takeaways to Notion/Sheets",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { query_or_url: 'Indie Hackers', episode_index: 0 } }];"
+      },
+      "id": "podcast-input",
+      "name": "Podcast Show or RSS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-RAPIDAPI-HOST/transcribe",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query_or_url: $json.query_or_url, episode_index: $json.episode_index, mode: 'transcript' }) }}",
+        "options": {}
+      },
+      "id": "transcribe-episode",
+      "name": "Transcribe Latest Episode",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": { "main": [[{ "node": "Podcast Show or RSS", "type": "main", "index": 0 }]] },
+    "Podcast Show or RSS": { "main": [[{ "node": "Transcribe Latest Episode", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
