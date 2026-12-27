@@ -19,3 +19,4 @@ Production-ready n8n templates connecting **Apify** and **RapidAPI** endpoints b
 - `06-Website-Contact-Verified-Email.json` — Website Contact & Verified Email Finder (Hunter Alternative · Misses Free)
 - `07-Podcast-Transcript-Summary.json` — Podcast Transcript & Key Takeaways (Castmagic Alternative)
 - `08-ATS-Fresh-Jobs-to-Sheets.json` — Daily Fresh ATS Hiring Leads (Greenhouse/Lever/Ashby)
+- [`workflows/09-Sitemap-to-Markdown.json`](./workflows/09-Sitemap-to-Markdown.json) — Sitemap to Markdown for AI / RAG Ingestion · [Sitemap to Markdown API on RapidAPI](https://rapidapi.com/binbin7418/api/sitemap-to-markdown-api)
