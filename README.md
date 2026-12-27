@@ -16,3 +16,4 @@ Production-ready n8n templates connecting **Apify** and **RapidAPI** endpoints b
 1. Import any `.json` file under `workflows/` into n8n (**Workflows -> Import from File**).
 2. Add your Apify API token or RapidAPI key in the HTTP Request node credentials.
 3. Run once with the built-in sample input before connecting your production Google Sheet or CRM.
+- `06-Website-Contact-Verified-Email.json` — Website Contact & Verified Email Finder (Hunter Alternative · Misses Free)
