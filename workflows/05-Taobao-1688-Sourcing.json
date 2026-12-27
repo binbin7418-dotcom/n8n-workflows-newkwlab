@@ -1,0 +1,166 @@
+{
+  "name": "Taobao & 1688 Product Sourcing to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "url-1",
+              "name": "product_url",
+              "value": "https://detail.1688.com/offer/REPLACE_WITH_OFFER_ID.html",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "set-url-2",
+      "name": "Set Product URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-RAPIDAPI-OR-SELFHOSTED-ENDPOINT/v1/product",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{ $json.product_url }}\",\n  \"cny_to_usd_rate\": 0.138\n}"
+      },
+      "id": "http-product-3",
+      "name": "Fetch Taobao/1688 Product",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ok",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "if-ok-4",
+      "name": "Check Product Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sourcing"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "platform": "={{ $json.platform }}",
+            "item_id": "={{ $json.item_id }}",
+            "title_en": "={{ $json.title_en }}",
+            "title_zh": "={{ $json.title_zh }}",
+            "price_usd_min": "={{ $json.price_usd_min }}",
+            "price_usd_max": "={{ $json.price_usd_max }}",
+            "moq": "={{ $json.moq }}",
+            "seller_name": "={{ $json.seller_name }}",
+            "variant_count": "={{ $json.variants.length }}"
+          }
+        }
+      },
+      "id": "sheets-append-5",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1160, 220]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Set Product URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Product URL": {
+      "main": [
+        [
+          {
+            "node": "Fetch Taobao/1688 Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Taobao/1688 Product": {
+      "main": [
+        [
+          {
+            "node": "Check Product Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Product Success": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
