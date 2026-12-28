@@ -31,13 +31,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-RAPIDAPI-OR-SELFHOSTED-ENDPOINT/v1/transcript",
+        "url": "https://ig-reels-tiktok-transcript-hook.p.rapidapi.com/extract",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Content-Type",
-              "value": "application/json"
+              "value": "application/json"}, {"name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY"}, {"name": "X-RapidAPI-Host", "value": "ig-reels-tiktok-transcript-hook.p.rapidapi.com"
             }
           ]
         },
