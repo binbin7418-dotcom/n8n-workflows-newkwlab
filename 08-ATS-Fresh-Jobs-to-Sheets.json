@@ -2,12 +2,24 @@
   "name": "08 - Daily Fresh ATS Hiring Leads (Greenhouse/Lever/Ashby)",
   "nodes": [
     {
-      "parameters": {},
-      "id": "manual-trigger",
-      "name": "When clicking 'Test workflow'",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [220, 300]
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "daily-trigger",
+      "name": "Daily 08:00 Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,7 +29,10 @@
       "name": "Target Company ATS Boards",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300]
+      "position": [
+        440,
+        300
+      ]
     },
     {
       "parameters": {
@@ -26,7 +41,10 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            }
           ]
         },
         "options": {}
@@ -35,12 +53,99 @@
       "name": "Fetch Normalized ATS Jobs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300]
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = [];\nfor (const item of $input.all()) {\n  const jobs = item.json.jobs || [];\n  for (const j of jobs) {\n    rows.push({ json: { company: j.company_slug || '', title: j.title || '', location: j.location || '', remote: Boolean(j.remote), apply_url: j.apply_url || '', ats_platform: j.ats_platform || '' } });\n  }\n}\nreturn rows;"
+      },
+      "id": "flatten-jobs",
+      "name": "Flatten Jobs for Sheets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "FreshATSJobs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "append-jobs-sheet",
+      "name": "Append Jobs to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1160,
+        300
+      ]
     }
   ],
   "connections": {
-    "When clicking 'Test workflow'": { "main": [[{ "node": "Target Company ATS Boards", "type": "main", "index": 0 }]] },
-    "Target Company ATS Boards": { "main": [[{ "node": "Fetch Normalized ATS Jobs", "type": "main", "index": 0 }]] }
+    "Daily 08:00 Schedule": {
+      "main": [
+        [
+          {
+            "node": "Target Company ATS Boards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Target Company ATS Boards": {
+      "main": [
+        [
+          {
+            "node": "Fetch Normalized ATS Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Normalized ATS Jobs": {
+      "main": [
+        [
+          {
+            "node": "Flatten Jobs for Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten Jobs for Sheets": {
+      "main": [
+        [
+          {
+            "node": "Append Jobs to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
