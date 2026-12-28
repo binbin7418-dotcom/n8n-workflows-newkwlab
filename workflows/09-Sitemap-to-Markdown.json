@@ -7,7 +7,10 @@
       "name": "When clicking 'Test workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,7 +20,10 @@
       "name": "Sitemap URLs to Convert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300]
+      "position": [
+        440,
+        300
+      ]
     },
     {
       "parameters": {
@@ -49,7 +55,56 @@
       "name": "Convert Sitemap to Markdown",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300]
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "wait-for-bulk",
+      "name": "Wait 5s for Bulk Job",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $json.jobId || $json.job_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "sitemap-to-markdown-api.p.rapidapi.com"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "poll-bulk-job",
+      "name": "Poll Bulk Job Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        300
+      ]
     },
     {
       "parameters": {
@@ -59,18 +114,67 @@
       "name": "Markdown Ready for RAG",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [920, 300]
+      "position": [
+        920,
+        300
+      ]
     }
   ],
   "connections": {
     "When clicking 'Test workflow'": {
-      "main": [[{ "node": "Sitemap URLs to Convert", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Sitemap URLs to Convert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Sitemap URLs to Convert": {
-      "main": [[{ "node": "Convert Sitemap to Markdown", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Convert Sitemap to Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Convert Sitemap to Markdown": {
-      "main": [[{ "node": "Markdown Ready for RAG", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Wait 5s for Bulk Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5s for Bulk Job": {
+      "main": [
+        [
+          {
+            "node": "Poll Bulk Job Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Bulk Job Result": {
+      "main": [
+        [
+          {
+            "node": "Markdown Ready for RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
