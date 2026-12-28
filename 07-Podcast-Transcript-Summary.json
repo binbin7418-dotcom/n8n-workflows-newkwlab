@@ -22,7 +22,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-RAPIDAPI-HOST/transcribe",
+        "url": "https://podcast-transcript-api-spotify-apple-rss-15.p.rapidapi.com/transcribe",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
