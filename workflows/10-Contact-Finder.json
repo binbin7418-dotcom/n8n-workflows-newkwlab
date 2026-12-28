@@ -1,1 +1,220 @@
-{"connections":{"Email Finder":{"main":[[{"index":0,"node":"Append to Google Sheets","type":"main"}]]},"Set Domain and Name":{"main":[[{"index":0,"node":"Domain Search","type":"main"},{"index":0,"node":"Email Finder","type":"main"}]]},"When clicking Execute workflow":{"main":[[{"index":0,"node":"Set Domain and Name","type":"main"}]]}},"name":"Website Contact & Verified Email Finder to Google Sheets","nodes":[{"id":"manual-trigger-1","name":"When clicking Execute workflow","parameters":{},"position":[220,300],"type":"n8n-nodes-base.manualTrigger","typeVersion":1},{"id":"set-input-2","name":"Set Domain and Name","parameters":{"assignments":{"assignments":[{"id":"domain-1","name":"domain","type":"string","value":"example.com"},{"id":"first-1","name":"first_name","type":"string","value":"John"},{"id":"last-1","name":"last_name","type":"string","value":"Doe"},{"id":"key-1","name":"rapidapi_key","type":"string","value":"REPLACE_WITH_YOUR_RAPIDAPI_KEY"}]}},"position":[440,300],"type":"n8n-nodes-base.set","typeVersion":3.4},{"id":"http-domain-3","name":"Domain Search","parameters":{"headerParameters":{"parameters":[{"name":"X-RapidAPI-Key","value":"={{ $json.rapidapi_key }}"},{"name":"X-RapidAPI-Host","value":"website-contact-verified-email-finder-15-no-key.p.rapidapi.com"}]},"method":"GET","sendHeaders":true,"url":"=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/domain-search?domain={{ $json.domain }}"},"position":[680,180],"type":"n8n-nodes-base.httpRequest","typeVersion":4.2},{"id":"http-finder-4","name":"Email Finder","parameters":{"headerParameters":{"parameters":[{"name":"X-RapidAPI-Key","value":"={{ $('Set Domain and Name').item.json.rapidapi_key }}"},{"name":"X-RapidAPI-Host","value":"website-contact-verified-email-finder-15-no-key.p.rapidapi.com"}]},"method":"GET","sendHeaders":true,"url":"=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/email-finder?domain={{ $('Set Domain and Name').item.json.domain }}&first_name={{ $('Set Domain and Name').item.json.first_name }}&last_name={{ $('Set Domain and Name').item.json.last_name }}"},"position":[680,420],"type":"n8n-nodes-base.httpRequest","typeVersion":4.2},{"id":"sheets-append-5","name":"Append to Google Sheets","parameters":{"columns":{"mappingMode":"defineBelow","value":{"domain":"={{ $('Set Domain and Name').item.json.domain }}","first_name":"={{ $('Set Domain and Name').item.json.first_name }}","last_name":"={{ $('Set Domain and Name').item.json.last_name }}","result_json":"={{ JSON.stringify($json) }}"}},"documentId":{"__rl":true,"mode":"id","value":"REPLACE_WITH_GOOGLE_SHEET_ID"},"operation":"append","sheetName":{"__rl":true,"mode":"name","value":"Contacts"}},"position":[920,420],"type":"n8n-nodes-base.googleSheets","typeVersion":4.5}],"settings":{"executionOrder":"v1"}}
+{
+  "connections": {
+    "Email Finder": {
+      "main": [
+        [
+          {
+            "node": "Combine Domain & Email Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Domain and Name": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Domain Search",
+            "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "Email Finder",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Set Domain and Name",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Domain Search": {
+      "main": [
+        [
+          {
+            "node": "Combine Domain & Email Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Domain & Email Results": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "name": "Website Contact & Verified Email Finder to Google Sheets",
+  "nodes": [
+    {
+      "id": "manual-trigger-1",
+      "name": "When clicking Execute workflow",
+      "parameters": {},
+      "position": [
+        220,
+        300
+      ],
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1
+    },
+    {
+      "id": "set-input-2",
+      "name": "Set Domain and Name",
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domain-1",
+              "name": "domain",
+              "type": "string",
+              "value": "example.com"
+            },
+            {
+              "id": "first-1",
+              "name": "first_name",
+              "type": "string",
+              "value": "John"
+            },
+            {
+              "id": "last-1",
+              "name": "last_name",
+              "type": "string",
+              "value": "Doe"
+            },
+            {
+              "id": "key-1",
+              "name": "rapidapi_key",
+              "type": "string",
+              "value": "REPLACE_WITH_YOUR_RAPIDAPI_KEY"
+            }
+          ]
+        }
+      },
+      "position": [
+        440,
+        300
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "id": "http-domain-3",
+      "name": "Domain Search",
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com"
+            }
+          ]
+        },
+        "method": "GET",
+        "sendHeaders": true,
+        "url": "=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/domain-search?domain={{ $json.domain }}"
+      },
+      "position": [
+        680,
+        180
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "http-finder-4",
+      "name": "Email Finder",
+      "parameters": {
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $('Set Domain and Name').item.json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com"
+            }
+          ]
+        },
+        "method": "GET",
+        "sendHeaders": true,
+        "url": "=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/email-finder?domain={{ $('Set Domain and Name').item.json.domain }}&first_name={{ $('Set Domain and Name').item.json.first_name }}&last_name={{ $('Set Domain and Name').item.json.last_name }}"
+      },
+      "position": [
+        680,
+        420
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "sheets-append-5",
+      "name": "Append to Google Sheets",
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "domain": "={{ $('Set Domain and Name').item.json.domain }}",
+            "first_name": "={{ $('Set Domain and Name').item.json.first_name }}",
+            "last_name": "={{ $('Set Domain and Name').item.json.last_name }}",
+            "result_json": "={{ JSON.stringify($json) }}"
+          }
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID"
+        },
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Contacts"
+        }
+      },
+      "position": [
+        920,
+        420
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5
+    },
+    {
+      "parameters": {
+        "jsCode": "const domainData = $('Domain Search').first()?.json || {};\nconst personData = $('Email Finder').first()?.json || {};\nreturn [{ json: {\n  domain: domainData.domain || $('Set Domain and Name').first()?.json?.domain || '',\n  domain_emails: (domainData.emails || []).map(e => e.email || e).join(', '),\n  phones: (domainData.phones || []).join(', '),\n  person_email: personData.email || (personData.candidates && personData.candidates[0]?.email) || '',\n  mx_valid: personData.mx_valid ?? ''\n}}];"
+      },
+      "id": "combine-contact-results",
+      "name": "Combine Domain & Email Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        300
+      ]
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
