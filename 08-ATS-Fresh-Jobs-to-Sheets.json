@@ -22,7 +22,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-RAPIDAPI-HOST/jobs",
+        "url": "https://fresh-ats-jobs-api-greenhouse-lever-ashby-19.p.rapidapi.com/jobs",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
