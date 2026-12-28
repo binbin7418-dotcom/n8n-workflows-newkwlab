@@ -22,7 +22,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-RAPIDAPI-HOST/convert",
+        "url": "https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -32,7 +32,7 @@
             },
             {
               "name": "x-rapidapi-host",
-              "value": "YOUR-RAPIDAPI-HOST"
+              "value": "sitemap-to-markdown-api.p.rapidapi.com"
             },
             {
               "name": "Content-Type",
@@ -42,7 +42,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ url: $json.sitemap_url }) }}",
+        "jsonBody": "={{ JSON.stringify({ siteUrl: 'https://newkwlab.com', maxPages: 10, respectRobots: true }) }}",
         "options": {}
       },
       "id": "sitemap-to-markdown",
