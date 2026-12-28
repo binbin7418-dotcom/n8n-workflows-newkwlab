@@ -28,7 +28,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-RAPIDAPI-HOST/extract",
+        "url": "https://ig-reels-tiktok-transcript-hook.p.rapidapi.com/extract",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
