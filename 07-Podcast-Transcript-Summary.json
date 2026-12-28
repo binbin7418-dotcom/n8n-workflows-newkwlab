@@ -11,7 +11,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return [{ json: { query_or_url: 'Indie Hackers', episode_index: 0 } }];"
+        "jsCode": "return [{ json: { query_or_url: 'Indie Hackers' } }];"
       },
       "id": "podcast-input",
       "name": "Podcast Show or RSS",
@@ -21,22 +21,18 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://podcast-transcript-api-spotify-apple-rss-15.p.rapidapi.com/transcribe",
+        "method": "GET",
+        "url": "=https://podcast-transcript-api-spotify-apple-rss-15.p.rapidapi.com/v1/episode?{{ $json.query_or_url.startsWith('http') ? 'url' : 'name' }}={{ encodeURIComponent($json.query_or_url) }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
-            { "name": "Content-Type", "value": "application/json" }
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
           ]
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ query_or_url: $json.query_or_url, episode_index: $json.episode_index, mode: 'transcript' }) }}",
         "options": {}
       },
       "id": "transcribe-episode",
-      "name": "Transcribe Latest Episode",
+      "name": "Get Latest Episode (show notes)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [680, 300]
@@ -44,7 +40,7 @@
   ],
   "connections": {
     "When clicking 'Test workflow'": { "main": [[{ "node": "Podcast Show or RSS", "type": "main", "index": 0 }]] },
-    "Podcast Show or RSS": { "main": [[{ "node": "Transcribe Latest Episode", "type": "main", "index": 0 }]] }
+    "Podcast Show or RSS": { "main": [[{ "node": "Get Latest Episode (show notes)", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" }
 }
