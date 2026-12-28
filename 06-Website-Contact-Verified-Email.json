@@ -21,8 +21,8 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/extract",
+        "method": "GET",
+        "url": "=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/domain-search?domain={{ $json.url.replace('https://','').replace('http://','') }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -31,12 +31,12 @@
               "value": "={{ $env.RAPIDAPI_KEY }}"
             },
             {
-              "name": "Content-Type",
-              "value": "application/json"
+              "name": "x-rapidapi-host",
+              "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com"
             }
           ]
         },
-        "sendBody": true,
+        "sendBody": false,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ url: $json.url, max_pages: 4, verify_mx: true }) }}",
         "options": {}
