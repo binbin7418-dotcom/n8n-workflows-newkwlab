@@ -11,7 +11,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return [\n  { json: { board_url: 'https://boards.greenhouse.io/stripe', keyword: 'Engineer' } }\n];"
+        "jsCode": "return [{ json: { board_url: 'https://boards.greenhouse.io/stripe', keyword: 'Engineer' } }];"
       },
       "id": "target-boards",
       "name": "Target Company ATS Boards",
@@ -21,18 +21,14 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://fresh-ats-jobs-api-greenhouse-lever-ashby-19.p.rapidapi.com/jobs",
+        "method": "GET",
+        "url": "=https://fresh-ats-jobs-api-greenhouse-lever-ashby-19.p.rapidapi.com/v1/jobs?url={{ encodeURIComponent($json.board_url) }}&keyword={{ encodeURIComponent($json.keyword) }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
-            { "name": "Content-Type", "value": "application/json" }
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
           ]
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ board_url: $json.board_url, keyword: $json.keyword, max_jobs: 25 }) }}",
         "options": {}
       },
       "id": "fetch-jobs",
