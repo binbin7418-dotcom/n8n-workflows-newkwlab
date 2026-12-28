@@ -1,5 +1,5 @@
 {
-  "name": "07 - Podcast Transcript & Key Takeaways to Notion/Sheets",
+  "name": "07 - Podcast Show Notes & Key Takeaways to Google Sheets",
   "nodes": [
     {
       "parameters": {},
@@ -7,7 +7,10 @@
       "name": "When clicking 'Test workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -17,7 +20,10 @@
       "name": "Podcast Show or RSS",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300]
+      "position": [
+        440,
+        300
+      ]
     },
     {
       "parameters": {
@@ -26,7 +32,10 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" }
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            }
           ]
         },
         "options": {}
@@ -35,12 +44,99 @@
       "name": "Get Latest Episode (show notes)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300]
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const d = item.json;\n  const text = d.description || d.show_notes || d.summary || '';\n  const takeaways = text.split(/(?<=[.!?])\\s+/).filter(s => s.length > 30).slice(0, 3);\n  return {\n    json: {\n      podcast_name: d.podcast_name || d.title || '',\n      episode_title: d.episode_title || '',\n      published_at: d.published_at || '',\n      audio_url: d.audio_url || '',\n      key_takeaways: takeaways.join(' | '),\n      show_notes: text.slice(0, 800)\n    }\n  };\n});"
+      },
+      "id": "extract-takeaways",
+      "name": "Extract Key Takeaways",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "PodcastSummaries"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        }
+      },
+      "id": "append-podcast-sheet",
+      "name": "Append Summary to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1160,
+        300
+      ]
     }
   ],
   "connections": {
-    "When clicking 'Test workflow'": { "main": [[{ "node": "Podcast Show or RSS", "type": "main", "index": 0 }]] },
-    "Podcast Show or RSS": { "main": [[{ "node": "Get Latest Episode (show notes)", "type": "main", "index": 0 }]] }
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Podcast Show or RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Podcast Show or RSS": {
+      "main": [
+        [
+          {
+            "node": "Get Latest Episode (show notes)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Latest Episode (show notes)": {
+      "main": [
+        [
+          {
+            "node": "Extract Key Takeaways",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Key Takeaways": {
+      "main": [
+        [
+          {
+            "node": "Append Summary to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" }
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
