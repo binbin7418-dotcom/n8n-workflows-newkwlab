@@ -2,7 +2,7 @@
 
 Production-ready n8n templates connecting **Apify** and **RapidAPI** endpoints built by [NewKwLab](https://newkwlab.com/).
 
-## Included Workflows (9)
+## Included Workflows (10)
 
 | Workflow | Use Case | Target Product / Store |
 |---|---|---|
@@ -16,7 +16,9 @@ Production-ready n8n templates connecting **Apify** and **RapidAPI** endpoints b
 | [`workflows/09-Sitemap-to-Markdown.json`](./workflows/09-Sitemap-to-Markdown.json) | Sitemap to Markdown for AI / RAG Ingestion | [Sitemap to Markdown API on RapidAPI](https://rapidapi.com/binbin7418/api/sitemap-to-markdown-api) |
 | [`workflows/10-Contact-Finder.json`](./workflows/10-Contact-Finder.json) | Find a verified contact email from a domain (`GET /v1/domain-search`, `GET /v1/email-finder`) | [Website Contact Verified Email Finder on RapidAPI](https://rapidapi.com/binbin7418/api/website-contact-verified-email-finder-15-no-key) · Free 50/mo · Pro $12/8,000 · Ultra $39/30,000 |
 
-> Path note (aligned 2026-12-28): `01`–`04`, `09`, `10` live under `workflows/`; `06`–`08` live at the repository root. All links above point to the actual file locations.
+| [`09-Meta-Ad-Library-Monitor.json`](./09-Meta-Ad-Library-Monitor.json) | Monitor Meta Ad Library ads by page ID (BLOCKED: RapidAPI endpoint returns 404, do not run until fixed) | [Meta Ad Library Scraper on RapidAPI](https://rapidapi.com/binbin7418/api/meta-ad-library-scraper-12-no-cookie)
+
+> Path note (aligned 2026-12-28): `01`–`04`, `09` (Sitemap), `10` live under `workflows/`; `06`–`08` and `09-Meta` live at the repository root. All links above point to the actual file locations.
 
 ## Quick Setup
 1. Import any `.json` file linked above into n8n (**Workflows -> Import from File**).
