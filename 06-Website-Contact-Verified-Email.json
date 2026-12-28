@@ -22,7 +22,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR-RAPIDAPI-HOST/extract",
+        "url": "https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/extract",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
