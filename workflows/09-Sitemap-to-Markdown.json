@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Sitemap to Markdown (async bulk job)\n\n**Setup:** set the `RAPIDAPI_KEY` environment variable on your n8n instance (self-hosted). On n8n Cloud, where `$env` is unavailable, replace `={{ $env.RAPIDAPI_KEY }}` in the two HTTP nodes with your key or a Header Auth credential. Never commit a real key to this file.\n\n**First run:** edit **Sitemap URLs to Convert** and set `site_url` to a real site you own or may crawl (demo: `https://newkwlab.com`). The request sends `{ url, max_pages: 10, respect_robots: true }` to `POST /v1/bulk`, which starts an **async job** - it does not return Markdown immediately.\n\n**Polling (bounded):** the workflow waits 5 seconds, polls `GET /v1/bulk/{jobId}`, and loops back through the Wait node until `status` is `completed` or `failed`, so a single Test run finishes with the pages instead of a half-finished job. Polling is bounded by the workflow execution timeout (900 seconds in Settings); a job still `running` after that stops the execution instead of looping forever - re-run or check the job later. Raise `max_pages` only after a small run succeeds.",
+        "content": "## Sitemap to Markdown (async bulk job)\n\n**Setup:** set the `RAPIDAPI_KEY` environment variable on your n8n instance (self-hosted). On n8n Cloud, where `$env` is unavailable, replace `={{ $env.RAPIDAPI_KEY }}` in the two HTTP nodes with your key or a Header Auth credential. Never commit a real key to this file.\n\n**First run:** edit **Sitemap URLs to Convert** and set `site_url` to a real site you own or may crawl (demo: `https://newkwlab.com`). The request sends `{ url, max_pages: 10, respect_robots: true }` to `POST /v1/bulk`, which starts an **async job** - it does not return Markdown immediately.\n\n**Polling (bounded):** the workflow waits 5 seconds, polls `GET /v1/bulk/{jobId}`, and loops back through the Wait node until `status` is `completed` or `failed`, so a single Test run finishes with the pages instead of a half-finished job. Polling is bounded by the workflow execution timeout (900 seconds in Settings); a job still `running` after that stops the execution instead of looping forever - re-run or check the job later. Raise `max_pages` only after a small run succeeds.\n\nBounded polling: one POST, then at most 6 GET polls (10s apart, 60s total). If still pending, output keeps status + jobId for a later manual GET; it never re-POSTs.",
         "width": 1100,
         "height": 320
       },
@@ -77,10 +77,10 @@
     },
     {
       "parameters": {
-        "amount": 5
+        "amount": 10
       },
       "id": "wait-bulk",
-      "name": "Wait 5s for Bulk Job",
+      "name": "Wait 10s (1/6)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
@@ -109,7 +109,7 @@
         "options": {}
       },
       "id": "poll-bulk",
-      "name": "Poll Bulk Job Result",
+      "name": "Poll Bulk Job (1/6)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -151,7 +151,7 @@
         "options": {}
       },
       "id": "job-done",
-      "name": "Job Completed or Failed?",
+      "name": "Done? (1/6)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -161,7 +161,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const d = $input.first().json;\nif (d.status === 'failed') return [{ json: { status: 'failed', error: d.error || d.message || 'Bulk job failed', raw: d } }];\nconst pages = d.pages || d.results || d.data || [];\nif (Array.isArray(pages) && pages.length) {\n  return pages.map(p => ({ json: { url: p.url || p.source_url || null, title: p.title || null, markdown: p.markdown || p.content || null, status: p.status || d.status || 'completed' } }));\n}\nreturn [{ json: { status: d.status || 'completed', markdown: d.markdown || d.content || null, raw: d } }];"
+        "jsCode": "const d=$input.first().json||{};const status=typeof d.status==='string'?d.status.toLowerCase():'unknown';\nif(status!=='completed')return [{json:{status:['running','queued','pending','failed','cancelled','partial','timeout'].includes(status)?status:'unknown_schema',jobId:d.jobId??d.id??null,error:d.error??d.message??null,raw:d}}];\nconst pages=d.pages??d.results??d.data;\nif(Array.isArray(pages)&&pages.length)return pages.map(p=>{const md=p.markdown??p.content;const st=String(p.status??'unknown').toLowerCase();const ok=typeof md==='string'&&md.trim()&&!['failed','error','cancelled','running','pending','queued'].includes(st)&&!p.error;return {json:{url:p.url??p.source_url??null,title:p.title??null,status:ok?'completed':'review_required',markdown:ok?md:null,error:p.error??p.message??null,raw:p}}});\nconst md=d.markdown??d.content;\nreturn [{json:{status:typeof md==='string'&&md.trim()?'completed':'review_required',markdown:typeof md==='string'&&md.trim()?md:null,jobId:d.jobId??d.id??null,raw:d}}];"
       },
       "id": "format-markdown",
       "name": "Format Markdown Output",
@@ -170,6 +170,426 @@
       "position": [
         1560,
         300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "05098a5e-a2ff-4caf-87c9-4a0ac0fef1d0",
+      "name": "Wait 10s (2/6)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        420
+      ],
+      "webhookId": "wait-bulk-job"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $('Convert Sitemap to Markdown').item.json.jobId || $('Convert Sitemap to Markdown').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "sitemap-to-markdown-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "14e96aed-236c-45e9-9570-12d2b2ae21df",
+      "name": "Poll Bulk Job (2/6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-completed",
+              "leftValue": "={{ $json.status || 'completed' }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "status-failed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "2e82a344-c8e7-4bdf-884e-d53b3b86f4c2",
+      "name": "Done? (2/6)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "9cb28541-e220-4fd4-9f7c-137ae14099d7",
+      "name": "Wait 10s (3/6)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        460
+      ],
+      "webhookId": "wait-bulk-job"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $('Convert Sitemap to Markdown').item.json.jobId || $('Convert Sitemap to Markdown').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "sitemap-to-markdown-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5fd206b8-96e3-4954-b463-a5d35196a69c",
+      "name": "Poll Bulk Job (3/6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-completed",
+              "leftValue": "={{ $json.status || 'completed' }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "status-failed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "b3ebf087-b2a6-43b0-afc9-d1bdf6e34301",
+      "name": "Done? (3/6)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1780,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "67360ea1-ca78-43af-80fe-5e52e37138ed",
+      "name": "Wait 10s (4/6)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        500
+      ],
+      "webhookId": "wait-bulk-job"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $('Convert Sitemap to Markdown').item.json.jobId || $('Convert Sitemap to Markdown').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "sitemap-to-markdown-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5eb7d7ef-f204-40ce-9d9f-7aecb0db414d",
+      "name": "Poll Bulk Job (4/6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-completed",
+              "leftValue": "={{ $json.status || 'completed' }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "status-failed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "b0b067e9-398e-46a2-a67f-f5b44df2b3ce",
+      "name": "Done? (4/6)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2000,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "9f9a47be-d665-4070-b44f-e4fbe154d460",
+      "name": "Wait 10s (5/6)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1780,
+        540
+      ],
+      "webhookId": "wait-bulk-job"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $('Convert Sitemap to Markdown').item.json.jobId || $('Convert Sitemap to Markdown').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "sitemap-to-markdown-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "baa075c7-1a74-4e09-a847-676919ee4e49",
+      "name": "Poll Bulk Job (5/6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-completed",
+              "leftValue": "={{ $json.status || 'completed' }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "status-failed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "21ca6c7f-9ff3-4904-bd8d-08e6658de0ef",
+      "name": "Done? (5/6)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2220,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "3f9c96b8-e82c-44ff-9824-06fe395132e9",
+      "name": "Wait 10s (6/6)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        580
+      ],
+      "webhookId": "wait-bulk-job"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $('Convert Sitemap to Markdown').item.json.jobId || $('Convert Sitemap to Markdown').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "sitemap-to-markdown-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1ac5fb49-d88d-4b87-ad4f-a7bf5c4393bf",
+      "name": "Poll Bulk Job (6/6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2220,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-completed",
+              "leftValue": "={{ $json.status || 'completed' }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "status-failed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "9b6c5d96-1df2-406d-92a0-3a6f9386e813",
+      "name": "Done? (6/6)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2440,
+        580
       ]
     }
   ],
@@ -200,36 +620,36 @@
       "main": [
         [
           {
-            "node": "Wait 5s for Bulk Job",
+            "node": "Wait 10s (1/6)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait 5s for Bulk Job": {
+    "Wait 10s (1/6)": {
       "main": [
         [
           {
-            "node": "Poll Bulk Job Result",
+            "node": "Poll Bulk Job (1/6)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Poll Bulk Job Result": {
+    "Poll Bulk Job (1/6)": {
       "main": [
         [
           {
-            "node": "Job Completed or Failed?",
+            "node": "Done? (1/6)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Job Completed or Failed?": {
+    "Done? (1/6)": {
       "main": [
         [
           {
@@ -240,7 +660,207 @@
         ],
         [
           {
-            "node": "Wait 5s for Bulk Job",
+            "node": "Wait 10s (2/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s (2/6)": {
+      "main": [
+        [
+          {
+            "node": "Poll Bulk Job (2/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Bulk Job (2/6)": {
+      "main": [
+        [
+          {
+            "node": "Done? (2/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done? (2/6)": {
+      "main": [
+        [
+          {
+            "node": "Format Markdown Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 10s (3/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s (3/6)": {
+      "main": [
+        [
+          {
+            "node": "Poll Bulk Job (3/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Bulk Job (3/6)": {
+      "main": [
+        [
+          {
+            "node": "Done? (3/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done? (3/6)": {
+      "main": [
+        [
+          {
+            "node": "Format Markdown Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 10s (4/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s (4/6)": {
+      "main": [
+        [
+          {
+            "node": "Poll Bulk Job (4/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Bulk Job (4/6)": {
+      "main": [
+        [
+          {
+            "node": "Done? (4/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done? (4/6)": {
+      "main": [
+        [
+          {
+            "node": "Format Markdown Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 10s (5/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s (5/6)": {
+      "main": [
+        [
+          {
+            "node": "Poll Bulk Job (5/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Bulk Job (5/6)": {
+      "main": [
+        [
+          {
+            "node": "Done? (5/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done? (5/6)": {
+      "main": [
+        [
+          {
+            "node": "Format Markdown Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 10s (6/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s (6/6)": {
+      "main": [
+        [
+          {
+            "node": "Poll Bulk Job (6/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Bulk Job (6/6)": {
+      "main": [
+        [
+          {
+            "node": "Done? (6/6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done? (6/6)": {
+      "main": [
+        [
+          {
+            "node": "Format Markdown Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Markdown Output",
             "type": "main",
             "index": 0
           }
