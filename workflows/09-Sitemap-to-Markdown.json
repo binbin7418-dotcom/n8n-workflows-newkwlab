@@ -2,28 +2,34 @@
   "name": "09 - Sitemap to Markdown for AI / RAG Ingestion",
   "nodes": [
     {
+      "parameters": {
+        "content": "## Sitemap to Markdown (async bulk job)\n\n**Setup:** set the `RAPIDAPI_KEY` environment variable on your n8n instance (self-hosted). On n8n Cloud, where `$env` is unavailable, replace `={{ $env.RAPIDAPI_KEY }}` in the two HTTP nodes with your key or a Header Auth credential. Never commit a real key to this file.\n\n**First run:** edit **Sitemap URLs to Convert** and set `site_url` to a real site you own or may crawl (demo: `https://newkwlab.com`). The request sends `{ url, max_pages: 10, respect_robots: true }` to `POST /v1/bulk`, which starts an **async job** - it does not return Markdown immediately.\n\n**Polling:** the workflow waits 5 seconds, polls `GET /v1/bulk/{jobId}`, and loops back through the Wait node until `status` is `completed` or `failed`, so a single Test run finishes with the pages instead of a half-finished job. Large sitemaps take longer; raise `max_pages` only after a small run succeeds and watch your n8n execution timeout.",
+        "width": 1100,
+        "height": 300
+      },
+      "id": "setup-note",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, -40]
+    },
+    {
       "parameters": {},
       "id": "manual-trigger",
       "name": "When clicking 'Test workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [
-        220,
-        300
-      ]
+      "position": [220, 380]
     },
     {
       "parameters": {
-        "jsCode": "return [\n  { json: { sitemap_url: 'https://newkwlab.com/sitemap.xml' } }\n];"
+        "jsCode": "return [\n  { json: { site_url: 'https://newkwlab.com' } }\n];"
       },
       "id": "seed-sitemaps",
       "name": "Sitemap URLs to Convert",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        440,
-        300
-      ]
+      "position": [440, 380]
     },
     {
       "parameters": {
@@ -32,152 +38,121 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "x-rapidapi-key",
-              "value": "={{ $env.RAPIDAPI_KEY }}"
-            },
-            {
-              "name": "x-rapidapi-host",
-              "value": "sitemap-to-markdown-api.p.rapidapi.com"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "x-rapidapi-host", "value": "sitemap-to-markdown-api.p.rapidapi.com" },
+            { "name": "Content-Type", "value": "application/json" }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ siteUrl: 'https://newkwlab.com', maxPages: 10, respectRobots: true }) }}",
+        "jsonBody": "={{ JSON.stringify({ url: $json.site_url, max_pages: 10, respect_robots: true }) }}",
         "options": {}
       },
       "id": "sitemap-to-markdown",
       "name": "Convert Sitemap to Markdown",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        680,
-        300
-      ]
+      "position": [680, 380]
     },
     {
       "parameters": {
-        "amount": 5,
-        "unit": "seconds"
+        "amount": 5
       },
-      "id": "wait-for-bulk",
+      "id": "wait-bulk",
       "name": "Wait 5s for Bulk Job",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [
-        900,
-        300
-      ]
+      "position": [900, 380],
+      "webhookId": "wait-bulk-job"
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $json.jobId || $json.job_id }}",
+        "url": "=https://sitemap-to-markdown-api.p.rapidapi.com/v1/bulk/{{ $('Convert Sitemap to Markdown').item.json.jobId || $('Convert Sitemap to Markdown').item.json.id }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "x-rapidapi-key",
-              "value": "={{ $env.RAPIDAPI_KEY }}"
-            },
-            {
-              "name": "x-rapidapi-host",
-              "value": "sitemap-to-markdown-api.p.rapidapi.com"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "x-rapidapi-host", "value": "sitemap-to-markdown-api.p.rapidapi.com" }
           ]
         },
         "options": {}
       },
-      "id": "poll-bulk-job",
+      "id": "poll-bulk",
       "name": "Poll Bulk Job Result",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        1120,
-        300
-      ]
+      "position": [1120, 380]
     },
     {
       "parameters": {
-        "jsCode": "const items = [];\nfor (const item of $input.all()) {\n  const d = item.json;\n  const markdown = d.markdown || d.content || d.result || '';\n  items.push({ json: { markdown, characters: markdown.length, raw: d } });\n}\nreturn items;"
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "status-completed",
+              "leftValue": "={{ $json.status || 'completed' }}",
+              "rightValue": "completed",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "id": "status-failed",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "failed",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "job-done",
+      "name": "Job Completed or Failed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1340, 380]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nif (d.status === 'failed') return [{ json: { status: 'failed', error: d.error || d.message || 'Bulk job failed', raw: d } }];\nconst pages = d.pages || d.results || d.data || [];\nif (Array.isArray(pages) && pages.length) {\n  return pages.map(p => ({ json: { url: p.url || p.source_url || null, title: p.title || null, markdown: p.markdown || p.content || null, status: p.status || d.status || 'completed' } }));\n}\nreturn [{ json: { status: d.status || 'completed', markdown: d.markdown || d.content || null, raw: d } }];"
       },
       "id": "format-markdown",
-      "name": "Markdown Ready for RAG",
+      "name": "Format Markdown Output",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        920,
-        300
-      ]
+      "position": [1560, 300]
     }
   ],
   "connections": {
     "When clicking 'Test workflow'": {
-      "main": [
-        [
-          {
-            "node": "Sitemap URLs to Convert",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Sitemap URLs to Convert", "type": "main", "index": 0 }]]
     },
     "Sitemap URLs to Convert": {
-      "main": [
-        [
-          {
-            "node": "Convert Sitemap to Markdown",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Convert Sitemap to Markdown", "type": "main", "index": 0 }]]
     },
     "Convert Sitemap to Markdown": {
-      "main": [
-        [
-          {
-            "node": "Wait 5s for Bulk Job",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Wait 5s for Bulk Job", "type": "main", "index": 0 }]]
     },
     "Wait 5s for Bulk Job": {
-      "main": [
-        [
-          {
-            "node": "Poll Bulk Job Result",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Poll Bulk Job Result", "type": "main", "index": 0 }]]
     },
     "Poll Bulk Job Result": {
+      "main": [[{ "node": "Job Completed or Failed?", "type": "main", "index": 0 }]]
+    },
+    "Job Completed or Failed?": {
       "main": [
-        [
-          {
-            "node": "Markdown Ready for RAG",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Format Markdown Output", "type": "main", "index": 0 }],
+        [{ "node": "Wait 5s for Bulk Job", "type": "main", "index": 0 }]
       ]
     }
   },
-  "settings": {
-    "executionOrder": "v1"
-  }
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "tags": []
 }
