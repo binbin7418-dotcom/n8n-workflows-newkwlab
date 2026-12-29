@@ -7,10 +7,24 @@
       "name": "Manual start",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [
-        0,
-        240
-      ]
+      "position": [0, 240]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule-every-6h",
+      "name": "Schedule Trigger (every 6 hours)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 440]
     },
     {
       "parameters": {
@@ -20,10 +34,7 @@
       "name": "Edit sample input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        250,
-        240
-      ]
+      "position": [250, 300]
     },
     {
       "parameters": {
@@ -42,10 +53,7 @@
       "name": "Run API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        510,
-        240
-      ],
+      "position": [510, 300],
       "alwaysOutputData": true,
       "retryOnFail": false
     },
@@ -57,60 +65,33 @@
       "name": "Build review rows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        780,
-        240
-      ]
+      "position": [780, 300]
     },
     {
       "parameters": {
-        "content": "## Review public catalog changes\nAdd Header Auth to Run API with name Authorization and value Bearer YOUR_APIFY_TOKEN. Set your own store and a unique stateStoreName, then keep them identical. Run once to establish the baseline. Run again later to review changes. 10-product window, USD 0.05 cap. Deduplication only applies inside this run. Check logs for missing data.",
+        "content": "## Review public catalog changes\n\n**First run (manual):** the workflow imports **inactive**. Add a Header Auth credential to **Run API** with name `Authorization` and value `Bearer <your Apify token>` (paste your real token into the credential only - never into this workflow JSON). In **Edit sample input**, set your own store URL and a unique `stateStoreName`, then keep both identical on every run. Click **Test workflow** once to establish the baseline; with `emitInitialSnapshot: false` that first run may return no change rows, which is expected.\n\n**Schedule:** after the manual baseline run succeeds, activate the workflow. **Schedule Trigger** then runs it **every 6 hours**; deactivate the workflow to stop scheduled runs (each run is capped at USD 0.05 via `maxTotalChargeUsd`).\n\n10-product window. Deduplication only applies inside this run. Check the Apify run log for missing data.",
         "width": 965,
-        "height": 220
+        "height": 320
       },
       "id": "d1af6fd7-129b-4b3c-b02a-9dc44a2bf4b9",
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        -60,
-        -40
-      ]
+      "position": [-60, -60]
     }
   ],
   "connections": {
     "Manual start": {
-      "main": [
-        [
-          {
-            "node": "Edit sample input",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Edit sample input", "type": "main", "index": 0 }]]
+    },
+    "Schedule Trigger (every 6 hours)": {
+      "main": [[{ "node": "Edit sample input", "type": "main", "index": 0 }]]
     },
     "Edit sample input": {
-      "main": [
-        [
-          {
-            "node": "Run API",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Run API", "type": "main", "index": 0 }]]
     },
     "Run API": {
-      "main": [
-        [
-          {
-            "node": "Build review rows",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Build review rows", "type": "main", "index": 0 }]]
     }
   },
   "active": false,
