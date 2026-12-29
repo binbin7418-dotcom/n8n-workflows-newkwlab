@@ -31,19 +31,19 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://ig-reels-tiktok-transcript-hook.p.rapidapi.com/extract",
+        "url": "https://ig-reels-tiktok-transcript-hook-15-no-cookie-key.p.rapidapi.com/v1/transcript",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
               "name": "Content-Type",
-              "value": "application/json"}, {"name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY"}, {"name": "X-RapidAPI-Host", "value": "ig-reels-tiktok-transcript-hook.p.rapidapi.com"
+              "value": "application/json"}, {"name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY"}, {"name": "X-RapidAPI-Host", "value": "ig-reels-tiktok-transcript-hook-15-no-cookie-key.p.rapidapi.com"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"url\": \"{{ $json.video_url }}\",\n  \"mode\": \"transcript\",\n  \"hook_window_sec\": 3\n}"
+        "jsonBody": "={{ JSON.stringify({ url: $json.video_url }) }}"
       },
       "id": "http-transcribe-3",
       "name": "Extract Hook & Transcript",
@@ -62,8 +62,8 @@
           "conditions": [
             {
               "id": "cond-ok",
-              "leftValue": "={{ $json.status }}",
-              "rightValue": "ok",
+              "leftValue": "={{ $json.results[0].status }}",
+              "rightValue": "SUCCEEDED",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -94,14 +94,14 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "platform": "={{ $json.platform }}",
-            "url": "={{ $json.url }}",
-            "author": "={{ $json.author }}",
-            "views": "={{ $json.view_count }}",
-            "likes": "={{ $json.like_count }}",
-            "hook_text": "={{ $json.hook_text }}",
-            "pacing": "={{ $json.pacing }}",
-            "full_transcript": "={{ $json.full_transcript }}"
+            "platform": "={{ $json.results[0].platform }}",
+            "url": "={{ $json.results[0].url }}",
+            "author": "",
+            "views": "={{ $json.results[0].view_count }}",
+            "likes": "",
+            "hook_text": "={{ $json.results[0].hook }}",
+            "pacing": "",
+            "full_transcript": "={{ $json.results[0].transcript }}"
           }
         }
       },
