@@ -43,7 +43,7 @@
           "parameters": [
             {
               "name": "x-rapidapi-key",
-              "value": "={{ $env.RAPIDAPI_KEY }}"
+              "value": "={{ $env.RAPIDAPI_KEY }}" }, { "name": "x-rapidapi-host", "value": "fresh-ats-jobs-api-greenhouse-lever-ashby-19.p.rapidapi.com"
             }
           ]
         },
