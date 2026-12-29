@@ -2,12 +2,24 @@
   "name": "06 - Website Contact & Verified Email Finder (Hunter Alternative)",
   "nodes": [
     {
+      "parameters": {
+        "content": "## Website contact & verified email\n\n**Setup:** set the `RAPIDAPI_KEY` environment variable on your n8n instance (self-hosted). On n8n Cloud, where `$env` is unavailable, replace `={{ $env.RAPIDAPI_KEY }}` in the HTTP node with your key or a Header Auth credential. Never commit a real key to this file.\n\n**First run:** edit **Target Company Websites** with real company sites (demo seeds: `newkwlab.com`, `apify.com`). The workflow calls `GET /v1/domain-search?domain=<domain>` - a **GET with no request body**; the domain is extracted from each seed URL (protocol, `www.` and any path are stripped), so full URLs like `https://www.stripe.com/pricing` are fine as seeds.\n\n**Output:** every successful domain-search response is kept as a lead row, including domains with no email found (`best_email: null`), so an empty result is visible instead of silently dropped. Only responses with an explicit `error` are skipped. `mx_valid`/`smtp_valid` are reported when the API provides them.",
+        "width": 1000,
+        "height": 300
+      },
+      "id": "setup-note",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 0]
+    },
+    {
       "parameters": {},
       "id": "manual-trigger",
       "name": "When clicking 'Test workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [220, 380]
     },
     {
       "parameters": {
@@ -17,45 +29,36 @@
       "name": "Target Company Websites",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 300]
+      "position": [440, 380]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/domain-search?domain={{ $json.url.replace('https://','').replace('http://','') }}",
+        "url": "=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/domain-search?domain={{ $json.url.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0] }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "x-rapidapi-key",
-              "value": "={{ $env.RAPIDAPI_KEY }}"
-            },
-            {
-              "name": "x-rapidapi-host",
-              "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com"
-            }
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "x-rapidapi-host", "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com" }
           ]
         },
-        "sendBody": false,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ url: $json.url, max_pages: 4, verify_mx: true }) }}",
         "options": {}
       },
       "id": "extract-contacts",
       "name": "Extract & MX-Verify Contacts",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300]
+      "position": [680, 380]
     },
     {
       "parameters": {
-        "jsCode": "const items = [];\nfor (const item of $input.all()) {\n  const d = item.json;\n  if (!d.billable) continue;\n  const bestEmail = (d.emails || []).find(e => e.mx_valid !== false && !e.is_disposable) || {};\n  items.push({\n    json: {\n      domain: d.domain,\n      pages_crawled: d.pages_crawled,\n      best_email: bestEmail.email || '',\n      verification_status: bestEmail.verification_status || '',\n      all_emails: (d.emails || []).map(e => e.email).join(', '),\n      phones: (d.phones || []).join(', '),\n      whatsapp: (d.whatsapp || []).join(', '),\n      linkedin: ((d.socials || {}).linkedin || []).join(', '),\n      scraped_at: d.scraped_at\n    }\n  });\n}\nreturn items;"
+        "jsCode": "const items = [];\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  if (d.error) continue;\n  const rawEmails = Array.isArray(d.emails) ? d.emails : [];\n  const emails = rawEmails.map(e => (typeof e === 'string' ? { email: e } : e)).filter(e => e && e.email);\n  const best = emails.find(e => e.mx_valid) || emails[0] || null;\n  const phones = Array.isArray(d.phones) ? d.phones : [];\n  items.push({ json: {\n    domain: d.domain || null,\n    company: d.company || d.company_name || null,\n    best_email: best ? best.email : null,\n    mx_valid: best && best.mx_valid !== undefined ? best.mx_valid : null,\n    smtp_valid: best && best.smtp_valid !== undefined ? best.smtp_valid : null,\n    email_count: emails.length,\n    all_emails: emails.map(e => e.email).join('; '),\n    phone: phones.length ? (typeof phones[0] === 'string' ? phones[0] : phones[0].number || null) : null,\n    socials: d.socials || d.social_links || null,\n    billable: d.billable !== undefined ? d.billable : null\n  } });\n}\nreturn items;"
       },
       "id": "format-leads",
       "name": "Keep Verified Leads Only",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [920, 300]
+      "position": [920, 380]
     }
   ],
   "connections": {
@@ -69,7 +72,8 @@
       "main": [[{ "node": "Keep Verified Leads Only", "type": "main", "index": 0 }]]
     }
   },
-  "settings": {
-    "executionOrder": "v1"
-  }
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "tags": []
 }
