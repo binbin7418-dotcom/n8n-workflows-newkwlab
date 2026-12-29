@@ -11,7 +11,10 @@
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [180, 0]
+      "position": [
+        180,
+        0
+      ]
     },
     {
       "parameters": {},
@@ -19,7 +22,10 @@
       "name": "When clicking 'Test workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 380]
+      "position": [
+        220,
+        380
+      ]
     },
     {
       "parameters": {
@@ -29,17 +35,26 @@
       "name": "Target Company Websites",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 380]
+      "position": [
+        440,
+        380
+      ]
     },
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/domain-search?domain={{ $json.url.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0] }}",
+        "url": "=https://website-contact-verified-email-finder-15-no-key.p.rapidapi.com/v1/domain-search?domain={{ $json.url.replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0] }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
-            { "name": "x-rapidapi-host", "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com" }
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com"
+            }
           ]
         },
         "options": {}
@@ -48,7 +63,10 @@
       "name": "Extract & MX-Verify Contacts",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 380]
+      "position": [
+        680,
+        380
+      ]
     },
     {
       "parameters": {
@@ -58,22 +76,51 @@
       "name": "Keep Verified Leads Only",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [920, 380]
+      "position": [
+        920,
+        380
+      ]
     }
   ],
   "connections": {
     "When clicking 'Test workflow'": {
-      "main": [[{ "node": "Target Company Websites", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Target Company Websites",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Target Company Websites": {
-      "main": [[{ "node": "Extract & MX-Verify Contacts", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Extract & MX-Verify Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Extract & MX-Verify Contacts": {
-      "main": [[{ "node": "Keep Verified Leads Only", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Keep Verified Leads Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "pinData": {},
   "tags": []
 }

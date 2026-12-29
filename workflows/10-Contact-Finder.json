@@ -11,7 +11,10 @@
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [80, -40]
+      "position": [
+        80,
+        -40
+      ]
     },
     {
       "parameters": {},
@@ -19,15 +22,33 @@
       "name": "When clicking Execute workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [120, 400]
+      "position": [
+        120,
+        400
+      ]
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "domain", "name": "domain", "value": "stripe.com", "type": "string" },
-            { "id": "first_name", "name": "first_name", "value": "Patrick", "type": "string" },
-            { "id": "last_name", "name": "last_name", "value": "Collison", "type": "string" }
+            {
+              "id": "domain",
+              "name": "domain",
+              "value": "stripe.com",
+              "type": "string"
+            },
+            {
+              "id": "first_name",
+              "name": "first_name",
+              "value": "Patrick",
+              "type": "string"
+            },
+            {
+              "id": "last_name",
+              "name": "last_name",
+              "value": "Collison",
+              "type": "string"
+            }
           ]
         },
         "options": {}
@@ -36,7 +57,10 @@
       "name": "Set Domain and Name",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [340, 400]
+      "position": [
+        340,
+        400
+      ]
     },
     {
       "parameters": {
@@ -45,8 +69,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
-            { "name": "x-rapidapi-host", "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com" }
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com"
+            }
           ]
         },
         "options": {}
@@ -55,7 +85,10 @@
       "name": "Domain Search",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [580, 300]
+      "position": [
+        580,
+        300
+      ]
     },
     {
       "parameters": {
@@ -64,8 +97,14 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
-            { "name": "x-rapidapi-host", "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com" }
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "website-contact-verified-email-finder-15-no-key.p.rapidapi.com"
+            }
           ]
         },
         "options": {}
@@ -74,7 +113,10 @@
       "name": "Email Finder",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [580, 520]
+      "position": [
+        580,
+        520
+      ]
     },
     {
       "parameters": {
@@ -85,7 +127,10 @@
       "name": "Combine Domain & Email Results",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
-      "position": [820, 400]
+      "position": [
+        820,
+        400
+      ]
     },
     {
       "parameters": {
@@ -111,11 +156,51 @@
           },
           "matchingColumns": [],
           "schema": [
-            { "id": "domain", "displayName": "domain", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "domain_emails", "displayName": "domain_emails", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "phones", "displayName": "phones", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "person_email", "displayName": "person_email", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "mx_valid", "displayName": "mx_valid", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "domain_emails",
+              "displayName": "domain_emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phones",
+              "displayName": "phones",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "person_email",
+              "displayName": "person_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mx_valid",
+              "displayName": "mx_valid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
@@ -126,7 +211,10 @@
       "name": "Append to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1060, 400],
+      "position": [
+        1060,
+        400
+      ],
       "disabled": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -138,26 +226,70 @@
   ],
   "connections": {
     "When clicking Execute workflow": {
-      "main": [[{ "node": "Set Domain and Name", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Set Domain and Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Set Domain and Name": {
-      "main": [[
-        { "node": "Domain Search", "type": "main", "index": 0 },
-        { "node": "Email Finder", "type": "main", "index": 0 }
-      ]]
+      "main": [
+        [
+          {
+            "node": "Domain Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Finder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Domain Search": {
-      "main": [[{ "node": "Combine Domain & Email Results", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Combine Domain & Email Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Email Finder": {
-      "main": [[{ "node": "Combine Domain & Email Results", "type": "main", "index": 1 }]]
+      "main": [
+        [
+          {
+            "node": "Combine Domain & Email Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
     },
     "Combine Domain & Email Results": {
-      "main": [[{ "node": "Append to Google Sheets", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "pinData": {},
   "tags": []
 }

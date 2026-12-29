@@ -7,7 +7,10 @@
       "name": "Manual start",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 240]
+      "position": [
+        0,
+        240
+      ]
     },
     {
       "parameters": {
@@ -24,7 +27,10 @@
       "name": "Schedule Trigger (every 6 hours)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 440]
+      "position": [
+        0,
+        440
+      ]
     },
     {
       "parameters": {
@@ -34,7 +40,10 @@
       "name": "Edit sample input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -53,7 +62,10 @@
       "name": "Run API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [510, 300],
+      "position": [
+        510,
+        300
+      ],
       "alwaysOutputData": true,
       "retryOnFail": false
     },
@@ -65,7 +77,10 @@
       "name": "Build review rows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [780, 300]
+      "position": [
+        780,
+        300
+      ]
     },
     {
       "parameters": {
@@ -77,21 +92,56 @@
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-60, -60]
+      "position": [
+        -60,
+        -60
+      ]
     }
   ],
   "connections": {
     "Manual start": {
-      "main": [[{ "node": "Edit sample input", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Schedule Trigger (every 6 hours)": {
-      "main": [[{ "node": "Edit sample input", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Edit sample input": {
-      "main": [[{ "node": "Run API", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Run API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Run API": {
-      "main": [[{ "node": "Build review rows", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Build review rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,

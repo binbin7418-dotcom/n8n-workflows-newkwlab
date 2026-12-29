@@ -64,7 +64,7 @@
     },
     {
       "parameters": {
-        "content": "## Turn a channel into timestamped research notes\nAdd Header Auth to Run API with name Authorization and value Bearer YOUR_APIFY_TOKEN. Use a channel you have permission to process. Manual run, max 3 videos, USD 0.05 cap. Chunks start on segment boundaries. Only use ready rows for indexing. Check caption availability and errors before rerunning.",
+        "content": "## Turn a channel into timestamped research notes\nAdd Header Auth to Run API with name Authorization and value Bearer <your Apify token>. Use a channel you have permission to process. Manual run, max 3 videos, USD 0.05 cap. Chunks start on segment boundaries. Only use ready rows for indexing. Check caption availability and errors before rerunning.",
         "width": 965,
         "height": 220
       },

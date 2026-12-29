@@ -14,7 +14,7 @@
     },
     {
       "parameters": {
-        "jsCode": "return [{json: {\n  \"emails\": [\n    \"hello@example.com\",\n    \"bad-address\",\n    \"sales@example.org\",\n    \"team@example.net\"\n  ]\n}}];"
+        "jsCode": "return [{json: {\n  \"emails\": [\n    \"hello@newkwlab.com\",\n    \"bad-address\",\n    \"support@newkwlab.com\",\n    \"contact@newkwlab.com\"\n  ]\n}}];"
       },
       "id": "dde879e4-de69-4670-91b7-9f026262f8c3",
       "name": "Edit sample input",
@@ -28,7 +28,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://emailcheck-email-validation-api.p.rapidapi.com/validate/batch",
+        "url": "https://emailcheck-email-verification-api.p.rapidapi.com/validate/batch",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -42,7 +42,7 @@
           "parameters": [
             {
               "name": "X-RapidAPI-Host",
-              "value": "emailcheck-email-validation-api.p.rapidapi.com"
+              "value": "emailcheck-email-verification-api.p.rapidapi.com"
             }
           ]
         }

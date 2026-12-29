@@ -7,7 +7,10 @@
       "name": "When clicking Execute workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [
+        220,
+        300
+      ]
     },
     {
       "parameters": {
@@ -26,7 +29,10 @@
       "name": "Set Video URL",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [440, 300]
+      "position": [
+        440,
+        300
+      ]
     },
     {
       "parameters": {
@@ -37,7 +43,15 @@
           "parameters": [
             {
               "name": "Content-Type",
-              "value": "application/json"}, {"name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY"}, {"name": "X-RapidAPI-Host", "value": "ig-reels-tiktok-transcript-hook-15-no-cookie-key.p.rapidapi.com"
+              "value": "application/json"
+            },
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "ig-reels-tiktok-transcript-hook-15-no-cookie-key.p.rapidapi.com"
             }
           ]
         },
@@ -49,7 +63,10 @@
       "name": "Extract Hook & Transcript",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [680, 300]
+      "position": [
+        680,
+        300
+      ]
     },
     {
       "parameters": {
@@ -76,7 +93,10 @@
       "name": "Check Extraction Success",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [920, 300]
+      "position": [
+        920,
+        300
+      ]
     },
     {
       "parameters": {
@@ -109,7 +129,10 @@
       "name": "Append to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1160, 220]
+      "position": [
+        1160,
+        220
+      ]
     }
   ],
   "connections": {
@@ -161,5 +184,6 @@
   },
   "settings": {
     "executionOrder": "v1"
-  }
+  },
+  "active": false
 }

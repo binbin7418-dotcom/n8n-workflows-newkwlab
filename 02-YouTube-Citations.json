@@ -1,1 +1,126 @@
-{"name":"YouTube | Caption chunks with source timestamps","nodes":[{"parameters":{},"id":"471f2f47-27d5-46f5-bc75-81a70a9e3345","name":"Manual start","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,240]},{"parameters":{"jsCode":"return [{json:{channelUrls:['https://www.youtube.com/@Apify'],maxVideos:3,includeSegments:true}}];"},"id":"790261fb-cd6b-4085-91f3-a1ecc2ba474f","name":"Edit sample input","type":"n8n-nodes-base.code","typeVersion":2,"position":[250,240]},{"parameters":{"method":"POST","url":"https://api.apify.com/v2/acts/bin_ai_tools~youtube-transcript/run-sync-get-dataset-items?format=json&clean=true&maxTotalChargeUsd=0.05&timeout=120","authentication":"genericCredentialType","genericAuthType":"httpHeaderAuth","sendBody":true,"specifyBody":"json","jsonBody":"={{ JSON.stringify($json) }}","options":{"timeout":180000}},"id":"c5b1d534-94ec-4c0e-8073-e0f70a5d1b1a","name":"Run API","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[510,240],"alwaysOutputData":true,"retryOnFail":false},{"parameters":{"jsCode":"const out=[];for(const item of $input.all()){const row=item.json;if(row.status!=='SUCCEEDED'||!Array.isArray(row.segments)||!row.segments.length){out.push({json:{status:row.status==='SUCCEEDED'?'NO_SEGMENTS':(row.status||'NO_ROWS'),videoId:row.videoId||'',reason:row.errorCode||'Check the run and available captions'}});continue;}let block;for(const s of row.segments){if(!Number.isFinite(s.startMs)||typeof s.text!=='string'||!s.text.trim())continue;if(!block||s.startMs-block.startMs>=60000){block={status:'ready',videoId:row.videoId,startMs:s.startMs,endMs:s.endMs||s.startMs,citation:'https://www.youtube.com/watch?v='+encodeURIComponent(row.videoId)+'&t='+Math.floor(s.startMs/1000)+'s',text:''};out.push({json:block});}block.text=(block.text+' '+s.text.trim()).trim();block.endMs=s.endMs??s.startMs;}if(!block)out.push({json:{status:'NO_USABLE_TIMESTAMPS',videoId:row.videoId||''}});}return out;"},"id":"6afce519-6a86-48e9-a470-cf33f6bcafd5","name":"Build review rows","type":"n8n-nodes-base.code","typeVersion":2,"position":[780,240]},{"parameters":{"content":"## Turn a channel into timestamped research notes\nAdd Header Auth to Run API with name Authorization and value Bearer YOUR_APIFY_TOKEN. Manual run, max 3 videos, USD 0.05 cap.","width":965,"height":220},"id":"abe7399a-4247-417e-9c7c-5e56dcf55bae","name":"Setup","type":"n8n-nodes-base.stickyNote","typeVersion":1,"position":[-60,-40]}],"connections":{"Manual start":{"main":[[{"node":"Edit sample input","type":"main","index":0}]]},"Edit sample input":{"main":[[{"node":"Run API","type":"main","index":0}]]},"Run API":{"main":[[{"node":"Build review rows","type":"main","index":0}]]}},"active":false,"settings":{"executionOrder":"v1","saveDataSuccessExecution":"none","saveDataErrorExecution":"none","saveManualExecutions":false},"pinData":{},"versionId":"3bf6eb18-7134-4853-93d6-db0f53706774","tags":[]}
+{
+  "name": "YouTube | Caption chunks with source timestamps",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "471f2f47-27d5-46f5-bc75-81a70a9e3345",
+      "name": "Manual start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json: {\n  \"channelUrls\": [\n    \"https://www.youtube.com/@Apify\"\n  ],\n  \"maxVideos\": 3,\n  \"includeSegments\": true\n}}];"
+      },
+      "id": "790261fb-cd6b-4085-91f3-a1ecc2ba474f",
+      "name": "Edit sample input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/bin_ai_tools~youtube-transcript/run-sync-get-dataset-items?format=json&clean=true&maxTotalChargeUsd=0.05&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "c5b1d534-94ec-4c0e-8073-e0f70a5d1b1a",
+      "name": "Run API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        510,
+        240
+      ],
+      "alwaysOutputData": true,
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const out=[];\nfor(const item of $input.all()){\n const row=item.json;\n if(row.status!=='SUCCEEDED'||!Array.isArray(row.segments)||!row.segments.length){\n   out.push({json:{status:row.status==='SUCCEEDED'?'NO_SEGMENTS':(row.status||'NO_ROWS'),videoId:row.videoId||'',reason:row.errorCode||'Check the run and available captions'}}); continue;\n }\n let block;\n for (const s of row.segments){\n  if (!Number.isFinite(s.startMs)||typeof s.text!=='string'||!s.text.trim()) continue;\n  if (!block || s.startMs-block.startMs>=60000){\n    block={status:'ready',videoId:row.videoId,startMs:s.startMs,endMs:s.endMs||s.startMs,citation:'https://www.youtube.com/watch?v='+encodeURIComponent(row.videoId)+'&t='+Math.floor(s.startMs/1000)+'s',text:''};\n    out.push({json:block});\n  }\n  block.text=(block.text+' '+s.text.trim()).trim(); block.endMs=s.endMs??s.startMs;\n }\n if (!block) out.push({json:{status:'NO_USABLE_TIMESTAMPS',videoId:row.videoId||''}});\n}\nreturn out;"
+      },
+      "id": "6afce519-6a86-48e9-a470-cf33f6bcafd5",
+      "name": "Build review rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Turn a channel into timestamped research notes\nAdd Header Auth to Run API with name Authorization and value Bearer <your Apify token>. Use a channel you have permission to process. Manual run, max 3 videos, USD 0.05 cap. Chunks start on segment boundaries. Only use ready rows for indexing. Check caption availability and errors before rerunning.",
+        "width": 965,
+        "height": 220
+      },
+      "id": "abe7399a-4247-417e-9c7c-5e56dcf55bae",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ]
+    }
+  ],
+  "connections": {
+    "Manual start": {
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit sample input": {
+      "main": [
+        [
+          {
+            "node": "Run API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run API": {
+      "main": [
+        [
+          {
+            "node": "Build review rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "versionId": "3bf6eb18-7134-4853-93d6-db0f53706774",
+  "tags": []
+}

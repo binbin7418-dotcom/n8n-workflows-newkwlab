@@ -68,7 +68,7 @@
         "documentId": {
           "__rl": true,
           "mode": "id",
-          "value": "YOUR_GOOGLE_SHEET_ID"
+          "value": ""
         },
         "sheetName": {
           "__rl": true,
@@ -87,7 +87,8 @@
       "position": [
         1160,
         300
-      ]
+      ],
+      "disabled": true
     }
   ],
   "connections": {
@@ -138,5 +139,6 @@
   },
   "settings": {
     "executionOrder": "v1"
-  }
+  },
+  "active": false
 }

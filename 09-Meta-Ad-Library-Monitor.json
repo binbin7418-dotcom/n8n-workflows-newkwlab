@@ -1,1 +1,158 @@
-{"name":"09 Meta Ad Library Monitor - weekly competitor ads","nodes":[{"parameters":{"rule":{"interval":[{"field":"weeks","weeksInterval":1,"triggerAtDay":[1],"triggerAtHour":9}]}},"id":"schedule","name":"Weekly Monday 9am","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[240,300]},{"parameters":{"assignments":{"assignments":[{"id":"a1","name":"page_id","value":"15087023444","type":"string"},{"id":"a2","name":"country","value":"US","type":"string"},{"id":"a3","name":"limit","value":5,"type":"number"}]},"options":{}},"id":"config","name":"Config - edit Page ID","type":"n8n-nodes-base.set","typeVersion":3.4,"position":[460,300]},{"parameters":{"method":"POST","url":"https://meta-ad-library-scraper-12-no-cookie.p.rapidapi.com/v1/ads","sendHeaders":true,"headerParameters":{"parameters":[{"name":"x-rapidapi-host","value":"meta-ad-library-scraper-12-no-cookie.p.rapidapi.com"},{"name":"x-rapidapi-key","value":"YOUR_RAPIDAPI_KEY"},{"name":"Content-Type","value":"application/json"}]},"sendBody":true,"specifyBody":"json","jsonBody":"={{ JSON.stringify({ page_id: $json.page_id, country: $json.country, limit: $json.limit }) }}","options":{"timeout":120000}},"id":"api","name":"Meta Ad Library Scraper $12","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[680,300],"notes":"API: https://rapidapi.com/binbin7418/api/meta-ad-library-scraper-12-no-cookie Free 30/mo, Pro $12/mo 3000. Failed lookups billable=false."},{"parameters":{"jsCode":"const d=$input.first().json; const ads=d.ads||[]; return ads.map(a=>({json:{billable:d.billable,page_id:d.page_id,country:d.country,brand:a.brand,ad_archive_id:a.ad_archive_id,copy:a.copy,start_date:a.start_date,platforms:(a.platforms||[]).join(','),image_urls:(a.image_urls||[]).join(' '),snapshot_url:a.snapshot_url}}));"},"id":"flatten","name":"Flatten ads","type":"n8n-nodes-base.code","typeVersion":2,"position":[900,300]}],"connections":{"Weekly Monday 9am":{"main":[[{"node":"Config - edit Page ID","type":"main","index":0}]]},"Config - edit Page ID":{"main":[[{"node":"Meta Ad Library Scraper $12","type":"main","index":0}]]},"Meta Ad Library Scraper $12":{"main":[[{"node":"Flatten ads","type":"main","index":0}]]}},"settings":{"executionOrder":"v1"},"meta":{"templateCredsSetupCompleted":false},"pinData":{}}
+{
+  "name": "09 Meta Ad Library Monitor - weekly competitor ads (BLOCKED - do not run)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "schedule",
+      "name": "Weekly Monday 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "page_id",
+              "value": "15087023444",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "country",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "limit",
+              "value": 5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "config",
+      "name": "Config - edit Page ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://meta-ad-library-scraper-12-no-cookie.p.rapidapi.com/v1/ads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "meta-ad-library-scraper-12-no-cookie.p.rapidapi.com"
+            },
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ page_id: $json.page_id, country: $json.country, limit: $json.limit }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "api",
+      "name": "Meta Ad Library Scraper $12",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        300
+      ],
+      "notes": "API: https://rapidapi.com/binbin7418/api/meta-ad-library-scraper-12-no-cookie Check current RapidAPI pricing, Pro $12/mo 3000. Failed lookups billable=false."
+    },
+    {
+      "parameters": {
+        "jsCode": "const d=$input.first().json; const ads=d.ads||[]; return ads.map(a=>({json:{billable:d.billable,page_id:d.page_id,country:d.country,brand:a.brand,ad_archive_id:a.ad_archive_id,copy:a.copy,start_date:a.start_date,platforms:(a.platforms||[]).join(','),image_urls:(a.image_urls||[]).join(' '),snapshot_url:a.snapshot_url}}));"
+      },
+      "id": "flatten",
+      "name": "Flatten ads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 9am": {
+      "main": [
+        [
+          {
+            "node": "Config - edit Page ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config - edit Page ID": {
+      "main": [
+        [
+          {
+            "node": "Meta Ad Library Scraper $12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta Ad Library Scraper $12": {
+      "main": [
+        [
+          {
+            "node": "Flatten ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "active": false
+}
