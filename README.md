@@ -23,3 +23,10 @@ Production-ready n8n templates connecting **Apify** and **RapidAPI** endpoints b
 1. Import any `.json` file linked above into n8n (**Workflows -> Import from File**).
 2. Add your Apify API token or RapidAPI key in the HTTP Request node credentials.
 3. Run once with the built-in sample input before connecting your production Google Sheet or CRM.
+
+## First-run notes
+
+- **Keys:** RapidAPI workflows read `={{ $env.RAPIDAPI_KEY }}` (set `RAPIDAPI_KEY` on self-hosted n8n; on n8n Cloud replace it with your key or a Header Auth credential). Apify workflows use a Header Auth credential (`Authorization: Bearer <your Apify token>`). Never commit a real key or token into a workflow JSON.
+- **03 Shopify Watch:** imports inactive. Run **Test workflow** once manually to establish the baseline (the first run may return no change rows), then activate it to run on the built-in **every-6-hours** schedule.
+- **06 Website Contact / 10 Contact Finder:** both call `GET /v1/domain-search?domain=...` (10 also `GET /v1/email-finder?...`) with no request body. Demo seeds use real domains (`newkwlab.com`, `apify.com`, `stripe.com`) - replace them with your targets. In 10, the Google Sheets node ships **disabled**; add your credential and sheet ID, then enable it.
+- **09 Sitemap to Markdown:** `POST /v1/bulk` with `{ url, max_pages, respect_robots }` starts an async job. The workflow waits 5 seconds and polls `GET /v1/bulk/{jobId}` in a loop until the job is `completed` or `failed`, so one Test run returns the Markdown pages.
