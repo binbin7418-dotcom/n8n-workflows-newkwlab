@@ -15,13 +15,12 @@ jobs:
           node - <<'JS'
           const fs=require('fs');
           const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-          const NL=String.fromCharCode(10);
+          const NL=String.fromCharCode(10),BS=String.fromCharCode(92);
           const files=['workflows/04-Reels-TikTok-Hooks.json','04-Reels-TikTok-Hooks.json'];
           function attempts(code){
-            const clean=code.replace(/[^\x09\x0A\x0D\x20-\x7E]/g,'');
-            const noEq=clean.replace(/^\s*=/,'');
-            const semi=noEq.split(NL).map(l=>l.trim()&&!/[;{}:,]$/.test(l.trim())&&!l.trim().endsWith(')')?l+';':l).join(NL);
-            return [['clean-non-ascii',clean],['strip-leading-eq',noEq],['add-semicolons',semi]];
+            const unesc=code.split(BS+'n').join(NL).split(BS+'r').join('').split(BS+'t').join(' ');
+            const clean=unesc.replace(/[^\x09\x0A\x0D\x20-\x7E]/g,'');
+            return [['unescape-literal-newlines',unesc],['clean-non-ascii',clean]];
           }
           for(const file of files){
             if(!fs.existsSync(file))continue;
@@ -31,11 +30,7 @@ jobs:
                 const code=n.parameters.jsCode;
                 try{new AsyncFunction(code);console.log('CODE OK',file,n.name);}
                 catch(e){
-                  console.log('CODE FAIL',file,n.name,e.message);console.log(e.stack);
-                  console.log('first120',JSON.stringify(code.slice(0,120)));
-                  const bad=[...code].map((c,i)=>[i,c.codePointAt(0)]).filter(x=>x[1]>126||x[1]<9);
-                  console.log('non-ascii positions',JSON.stringify(bad.slice(0,50)));
-                  code.split(NL).forEach((l,i)=>console.log(String(i+1).padStart(3),JSON.stringify(l)));
+                  console.log('CODE FAIL',file,n.name,e.message);
                   let done=false;
                   for(const [label,fixed] of attempts(code)){
                     try{new AsyncFunction(fixed);n.parameters.jsCode=fixed;changed=true;done=true;console.log('CODE FIXED',label,file,n.name);break;}
@@ -59,7 +54,7 @@ jobs:
           git config user.name github-actions
           git config user.email actions@github.com
           git add -A
-          git commit -m 'fix(04): Code node syntax, Sheets placeholder stays disabled' || echo 'nothing to commit'
+          git commit -m 'fix(04): unescape literal newlines in Code node, Sheets placeholder stays disabled' || echo 'nothing to commit'
           git push
       - name: Re-validate 04
         run: |
