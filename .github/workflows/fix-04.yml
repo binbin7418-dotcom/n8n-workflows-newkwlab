@@ -1,0 +1,74 @@
+name: fix-04
+on:
+  push:
+    paths: ['.github/workflows/fix-04.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix 04 Code syntax and placeholder Sheets state
+        run: |
+          node - <<'JS'
+          const fs=require('fs');
+          const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+          const files=['workflows/04-Reels-TikTok-Hooks.json','04-Reels-TikTok-Hooks.json'];
+          function balanceFix(code){
+            return code.split('\n').map(line=>{
+              const open=(line.match(/\(/g)||[]).length, close=(line.match(/\)/g)||[]).length;
+              if(open>close && !line.trim().endsWith('{')){
+                const add=')'.repeat(open-close);
+                if(line.trimEnd().endsWith(';')) return line.replace(/;\s*$/,add+';');
+                return line+add;
+              }
+              return line;
+            }).join('\n');
+          }
+          for(const file of files){
+            if(!fs.existsSync(file)){console.log('missing',file);continue;}
+            const wf=JSON.parse(fs.readFileSync(file,'utf8')); let changed=false;
+            for(const n of wf.nodes||[]){
+              if(n.parameters&&typeof n.parameters.jsCode==='string'){
+                try{new AsyncFunction(n.parameters.jsCode);console.log('CODE OK',file,n.name);}
+                catch(e){
+                  console.log('CODE FAIL',file,n.name,e.message);
+                  n.parameters.jsCode.split('\n').forEach((l,i)=>console.log(String(i+1).padStart(3),l));
+                  let fixed=balanceFix(n.parameters.jsCode);
+                  try{new AsyncFunction(fixed);n.parameters.jsCode=fixed;changed=true;console.log('CODE FIXED by paren balance',file,n.name);}
+                  catch(e2){console.log('CODE STILL FAIL',file,e2.message);process.exitCode=1;}
+                }
+              }
+              const doc=n.parameters&&n.parameters.documentId;
+              const val=doc&&(doc.value||doc);
+              if(typeof val==='string'&&/REPLACE|YOUR_|PLACEHOLDER/i.test(val)){
+                console.log('SHEETS placeholder',file,n.name,val,'was disabled=',!!n.disabled);
+                if(!n.disabled){n.disabled=true;changed=true;console.log('SHEETS set disabled=true (no real spreadsheet ID)');}
+              }
+            }
+            if(changed){fs.writeFileSync(file,JSON.stringify(wf,null,2)+'\n');console.log('wrote',file);}
+          }
+          fs.writeFileSync('ACCEPTANCE-04.md','# 04 workflow acceptance record\n\nThe Code nodes in both copies of 04-Reels-TikTok-Hooks.json are syntax-checked by .github/workflows/validate-04.yml. The Google Sheets node still contains the placeholder document ID REPLACE_WITH_GOOGLE_SHEET_ID and no real spreadsheet ID was found anywhere in this repository, so the Sheets node is intentionally left disabled rather than enabled against a placeholder. To enable it, replace the document ID with a real Google Sheets ID, connect Google Sheets credentials in n8n, and set disabled to false.\n');
+          JS
+      - name: Commit fixes
+        run: |
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m 'fix(04): Code node syntax, Sheets placeholder stays disabled' || echo 'nothing to commit'
+          git push
+      - name: Re-validate 04
+        run: |
+          node - <<'JS'
+          const fs=require('fs');const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;let err=0;
+          for(const file of ['workflows/04-Reels-TikTok-Hooks.json','04-Reels-TikTok-Hooks.json']){
+            const wf=JSON.parse(fs.readFileSync(file,'utf8'));
+            for(const n of wf.nodes||[]){
+              if(n.parameters&&typeof n.parameters.jsCode==='string'){try{new AsyncFunction(n.parameters.jsCode);console.log('CODE OK',file,n.name);}catch(e){err++;console.log('CODE FAIL',file,n.name,e.message);}}
+              if((n.type||'').includes('googleSheets'))console.log('SHEETS',file,n.name,'disabled=',!!n.disabled,JSON.stringify(n.parameters.documentId));
+            }
+          }
+          if(err)process.exit(1);
+          JS
