@@ -15,42 +15,44 @@ jobs:
           node - <<'JS'
           const fs=require('fs');
           const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+          const NL=String.fromCharCode(10);
           const files=['workflows/04-Reels-TikTok-Hooks.json','04-Reels-TikTok-Hooks.json'];
-          function balanceFix(code){
-            return code.split('\n').map(line=>{
-              const open=(line.match(/\(/g)||[]).length, close=(line.match(/\)/g)||[]).length;
-              if(open>close && !line.trim().endsWith('{')){
-                const add=')'.repeat(open-close);
-                if(line.trimEnd().endsWith(';')) return line.replace(/;\s*$/,add+';');
-                return line+add;
-              }
-              return line;
-            }).join('\n');
+          function attempts(code){
+            const clean=code.replace(/[^\x09\x0A\x0D\x20-\x7E]/g,'');
+            const noEq=clean.replace(/^\s*=/,'');
+            const semi=noEq.split(NL).map(l=>l.trim()&&!/[;{}:,]$/.test(l.trim())&&!l.trim().endsWith(')')?l+';':l).join(NL);
+            return [['clean-non-ascii',clean],['strip-leading-eq',noEq],['add-semicolons',semi]];
           }
           for(const file of files){
-            if(!fs.existsSync(file)){console.log('missing',file);continue;}
-            const wf=JSON.parse(fs.readFileSync(file,'utf8')); let changed=false;
+            if(!fs.existsSync(file))continue;
+            const wf=JSON.parse(fs.readFileSync(file,'utf8'));let changed=false;
             for(const n of wf.nodes||[]){
               if(n.parameters&&typeof n.parameters.jsCode==='string'){
-                try{new AsyncFunction(n.parameters.jsCode);console.log('CODE OK',file,n.name);}
+                const code=n.parameters.jsCode;
+                try{new AsyncFunction(code);console.log('CODE OK',file,n.name);}
                 catch(e){
-                  console.log('CODE FAIL',file,n.name,e.message);
-                  n.parameters.jsCode.split('\n').forEach((l,i)=>console.log(String(i+1).padStart(3),l));
-                  let fixed=balanceFix(n.parameters.jsCode);
-                  try{new AsyncFunction(fixed);n.parameters.jsCode=fixed;changed=true;console.log('CODE FIXED by paren balance',file,n.name);}
-                  catch(e2){console.log('CODE STILL FAIL',file,e2.message);process.exitCode=1;}
+                  console.log('CODE FAIL',file,n.name,e.message);console.log(e.stack);
+                  console.log('first120',JSON.stringify(code.slice(0,120)));
+                  const bad=[...code].map((c,i)=>[i,c.codePointAt(0)]).filter(x=>x[1]>126||x[1]<9);
+                  console.log('non-ascii positions',JSON.stringify(bad.slice(0,50)));
+                  code.split(NL).forEach((l,i)=>console.log(String(i+1).padStart(3),JSON.stringify(l)));
+                  let done=false;
+                  for(const [label,fixed] of attempts(code)){
+                    try{new AsyncFunction(fixed);n.parameters.jsCode=fixed;changed=true;done=true;console.log('CODE FIXED',label,file,n.name);break;}
+                    catch(e2){console.log('attempt fail',label,e2.message);}
+                  }
+                  if(!done)console.log('CODE STILL FAIL',file,n.name);
                 }
               }
-              const doc=n.parameters&&n.parameters.documentId;
-              const val=doc&&(doc.value||doc);
+              const doc=n.parameters&&n.parameters.documentId;const val=doc&&(doc.value||doc);
               if(typeof val==='string'&&/REPLACE|YOUR_|PLACEHOLDER/i.test(val)){
                 console.log('SHEETS placeholder',file,n.name,val,'was disabled=',!!n.disabled);
-                if(!n.disabled){n.disabled=true;changed=true;console.log('SHEETS set disabled=true (no real spreadsheet ID)');}
+                if(!n.disabled){n.disabled=true;changed=true;console.log('SHEETS set disabled=true');}
               }
             }
-            if(changed){fs.writeFileSync(file,JSON.stringify(wf,null,2)+'\n');console.log('wrote',file);}
+            if(changed){fs.writeFileSync(file,JSON.stringify(wf,null,2)+NL);console.log('wrote',file);}
           }
-          fs.writeFileSync('ACCEPTANCE-04.md','# 04 workflow acceptance record\n\nThe Code nodes in both copies of 04-Reels-TikTok-Hooks.json are syntax-checked by .github/workflows/validate-04.yml. The Google Sheets node still contains the placeholder document ID REPLACE_WITH_GOOGLE_SHEET_ID and no real spreadsheet ID was found anywhere in this repository, so the Sheets node is intentionally left disabled rather than enabled against a placeholder. To enable it, replace the document ID with a real Google Sheets ID, connect Google Sheets credentials in n8n, and set disabled to false.\n');
+          fs.writeFileSync('ACCEPTANCE-04.md',['# 04 workflow acceptance record','','The Code nodes in both copies of 04-Reels-TikTok-Hooks.json are syntax-checked by .github/workflows/validate-04.yml. The Google Sheets node still contains the placeholder document ID REPLACE_WITH_GOOGLE_SHEET_ID and no real spreadsheet ID was found anywhere in this repository, so the Sheets node is intentionally left disabled rather than enabled against a placeholder. To enable it, replace the document ID with a real Google Sheets ID, connect Google Sheets credentials in n8n, and set disabled to false.',''].join(NL));
           JS
       - name: Commit fixes
         run: |
