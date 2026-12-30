@@ -1,4 +1,4 @@
-# Hook30 sample
+# How 30 AI tutorial clips open
 
 [Download the sample for Sheets](sample.csv) · No API key needed. Import as CSV and filter by pattern. Compare rows 4 and 5 (cost objections) with 26 and 29 (working demos). Which framing would you test for the same tool?
 
