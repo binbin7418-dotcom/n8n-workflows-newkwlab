@@ -1,0 +1,40 @@
+name: validate-04
+on:
+  push:
+    paths: ['.github/workflows/validate-04.yml','workflows/**','04-Reels-TikTok-Hooks.json']
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate workflow JSON, Code node syntax, Sheets state
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),path=require('path');
+          let files=[];
+          if(fs.existsSync('workflows')) for(const f of fs.readdirSync('workflows')) if(f.endsWith('.json')) files.push('workflows/'+f);
+          if(fs.existsSync('04-Reels-TikTok-Hooks.json')) files.push('04-Reels-TikTok-Hooks.json');
+          let errors=0;
+          const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+          for(const file of files){
+            let wf;
+            try{ wf=JSON.parse(fs.readFileSync(file,'utf8')); console.log('JSON OK',file); }
+            catch(e){ errors++; console.log('JSON FAIL',file,e.message); continue; }
+            const nodes=wf.nodes||[];
+            for(const n of nodes){
+              const code=n.parameters&&n.parameters.jsCode;
+              if(typeof code==='string'){
+                try{ new AsyncFunction(code); console.log('CODE OK',file,'node=',n.name,'chars=',code.length); }
+                catch(e){ errors++; console.log('CODE FAIL',file,'node=',n.name,e.message); console.log(code); }
+              }
+              if((n.type||'').toLowerCase().includes('googlesheets')||(n.name||'').toLowerCase().includes('sheet')){
+                console.log('SHEETS',file,'node=',n.name,'type=',n.type,'disabled=',!!n.disabled,'params=',JSON.stringify(n.parameters||{}));
+              }
+            }
+          }
+          console.log('files=',files.length,'errors=',errors);
+          if(errors) process.exit(1);
+          JS
+          echo '--- spreadsheet references in repo ---'
+          grep -RInE 'spreadsheetId|docs.google.com/spreadsheets|YOUR_SHEET|YOUR_SPREADSHEET' --exclude-dir=.git . || true
