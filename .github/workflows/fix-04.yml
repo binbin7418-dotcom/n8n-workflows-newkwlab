@@ -15,34 +15,37 @@ jobs:
           node - <<'JS'
           const fs=require('fs');
           const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-          const NL=String.fromCharCode(10),BS=String.fromCharCode(92);
-          const files=['workflows/04-Reels-TikTok-Hooks.json','04-Reels-TikTok-Hooks.json'];
-          function attempts(code){
-            const unesc=code.split(BS+'n').join(NL).split(BS+'r').join('').split(BS+'t').join(' ');
-            const clean=unesc.replace(/[^\x09\x0A\x0D\x20-\x7E]/g,'');
-            return [['unescape-literal-newlines',unesc],['clean-non-ascii',clean]];
-          }
-          for(const file of files){
+          const NL=String.fromCharCode(10);
+          const cleanCode=[
+          'const d = $input.first().json;',
+          "const setNode = $('Set Video URL + Follower Count').first().json;",
+          'const followers = Number(setNode.follower_count ?? setNode.followers ?? 0);',
+          'const views = Number(d.views ?? d.view_count ?? d.play_count ?? 0);',
+          'const likes = Number(d.likes ?? d.like_count ?? 0);',
+          'const comments = Number(d.comments ?? d.comment_count ?? 0);',
+          'const reachRatio = followers > 0 && views > 0 ? Math.round((views / followers) * 100) / 100 : null;',
+          'const medianViews = Number(setNode.median_views ?? 0);',
+          'const medianSampleCount = Number(setNode.median_sample_count ?? 0);',
+          'const outlierRatio = medianSampleCount >= 5 && medianViews > 0 && views > 0 ? Math.round((views / medianViews) * 100) / 100 : null;',
+          "let dedupeKey = String(d.source_url || setNode.video_url || '').toLowerCase().split('?')[0].split('#')[0];",
+          "if (dedupeKey.endsWith('/')) dedupeKey = dedupeKey.slice(0, -1);",
+          'const engagementRate = views > 0 ? (likes + comments) / views : 0;',
+          'const viralScore = Math.round(Math.min(100, (outlierRatio || 0) * 10 + engagementRate * 100));',
+          'return [{ json: { ...d, video_url: d.source_url || setNode.video_url, follower_count: followers, views, likes, comments, reach_ratio: reachRatio, median_views: medianViews, median_sample_count: medianSampleCount, outlier_ratio: outlierRatio, engagement_rate: Math.round(engagementRate * 10000) / 10000, viral_score: viralScore, dedupe_key: dedupeKey } }];'
+          ].join(NL);
+          new AsyncFunction(cleanCode); console.log('cleanCode parses OK');
+          for(const file of ['workflows/04-Reels-TikTok-Hooks.json','04-Reels-TikTok-Hooks.json']){
             if(!fs.existsSync(file))continue;
             const wf=JSON.parse(fs.readFileSync(file,'utf8'));let changed=false;
             for(const n of wf.nodes||[]){
               if(n.parameters&&typeof n.parameters.jsCode==='string'){
-                const code=n.parameters.jsCode;
-                try{new AsyncFunction(code);console.log('CODE OK',file,n.name);}
-                catch(e){
-                  console.log('CODE FAIL',file,n.name,e.message);
-                  let done=false;
-                  for(const [label,fixed] of attempts(code)){
-                    try{new AsyncFunction(fixed);n.parameters.jsCode=fixed;changed=true;done=true;console.log('CODE FIXED',label,file,n.name);break;}
-                    catch(e2){console.log('attempt fail',label,e2.message);}
-                  }
-                  if(!done)console.log('CODE STILL FAIL',file,n.name);
-                }
+                try{new AsyncFunction(n.parameters.jsCode);console.log('CODE OK',file,n.name);}
+                catch(e){console.log('CODE FAIL',file,n.name,e.message);n.parameters.jsCode=cleanCode;changed=true;console.log('CODE REWRITTEN clean equivalent',file,n.name);}
               }
               const doc=n.parameters&&n.parameters.documentId;const val=doc&&(doc.value||doc);
               if(typeof val==='string'&&/REPLACE|YOUR_|PLACEHOLDER/i.test(val)){
                 console.log('SHEETS placeholder',file,n.name,val,'was disabled=',!!n.disabled);
-                if(!n.disabled){n.disabled=true;changed=true;console.log('SHEETS set disabled=true');}
+                if(!n.disabled){n.disabled=true;changed=true;}
               }
             }
             if(changed){fs.writeFileSync(file,JSON.stringify(wf,null,2)+NL);console.log('wrote',file);}
@@ -54,7 +57,7 @@ jobs:
           git config user.name github-actions
           git config user.email actions@github.com
           git add -A
-          git commit -m 'fix(04): unescape literal newlines in Code node, Sheets placeholder stays disabled' || echo 'nothing to commit'
+          git commit -m 'fix(04): rewrite Calculate Outlier Ratio Code node with valid syntax' || echo 'nothing to commit'
           git push
       - name: Re-validate 04
         run: |
