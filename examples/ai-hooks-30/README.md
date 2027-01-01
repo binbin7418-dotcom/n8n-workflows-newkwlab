@@ -1,6 +1,8 @@
 # How 30 AI tutorial clips open
 
-[Download the sample for Sheets](sample.csv) · No API key needed. Import as CSV and filter by pattern. Compare rows 4 and 5 (cost objections) with 26 and 29 (working demos). Which framing would you test for the same tool?  Manual analysis: Filter pattern to Outcome first. Row 26 shows a Claude dashboard. Row 29 shows a restaurant booking system built with Sheets. Both could also lead into a how-to. For this sample we chose one primary label per clip. To compare hybrids, add a secondary label column in your copy.
+**Try it on one public video:** [IG Reels TikTok Transcript Hook API on RapidAPI](https://rapidapi.com/binbin7418/api/ig-reels-tiktok-transcript-hook-15-no-cookie-key) — RapidAPI account/key required; may incur charges, check current pricing. The sample below needs no key or purchase.
+
+[Download the sample for Sheets](sample.csv) · No API key needed. Import as CSV and filter by pattern. Compare rows 4 and 5 (cost objections) with 26 and 29 (working demos). Which framing would you test for the same tool? Manual analysis: Filter pattern to Outcome first. Row 26 shows a Claude dashboard. Row 29 shows a restaurant booking system built with Sheets. Both could also lead into a how-to. For this sample we chose one primary label per clip. To compare hybrids, add a secondary label column in your copy.
 
 30 selected TikTok clips from 28 accounts, across several languages. Each row links to the original. Labels and English paraphrases are editorial additions based on automatic transcripts. Two uncertain examples remain unclassified. Tool claims are unverified. This sample covers TikTok only. It cannot estimate success rates, predict performance or establish a creator baseline. Publication dates were unavailable.
 
